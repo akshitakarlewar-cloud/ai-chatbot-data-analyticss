@@ -1,53 +1,36 @@
-
 import sqlite3
+import os
 
 DB_NAME = "data/chatbot.db"
-
+os.makedirs("data", exist_ok=True)
 
 def connect():
     return sqlite3.connect(DB_NAME)
 
-
 def init_db():
     conn = connect()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            session_id TEXT,
-            role TEXT,
-            message TEXT,
-            confidence REAL,
-            matched_question TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS chat_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id TEXT,
+        role TEXT,
+        message TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )''')
     conn.commit()
     conn.close()
 
-
-def save_message(session_id, role, message, confidence=None, matched_question=None):
+def save_message(session_id, role, message):
     conn = connect()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        INSERT INTO messages
-        (session_id, role, message, confidence, matched_question)
-        VALUES (?, ?, ?, ?, ?)
-    """, (session_id, role, message, confidence, matched_question))
-
+    c = conn.cursor()
+    c.execute("INSERT INTO chat_history (session_id, role, message) VALUES (?, ?, ?)", (session_id, role, message))
     conn.commit()
     conn.close()
 
-
-def get_messages():
+def get_history(session_id):
     conn = connect()
-    cursor = conn.cursor()
-
-    cursor.execute("SELECT * FROM messages ORDER BY id DESC")
-    rows = cursor.fetchall()
-
+    c = conn.cursor()
+    c.execute("SELECT * FROM chat_history WHERE session_id=? ORDER BY id", (session_id,))
+    rows = c.fetchall()
     conn.close()
     return rows
