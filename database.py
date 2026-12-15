@@ -20,7 +20,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-def save_message(session_id, role, message):
+def save_message(session_id, role, message, confidence=None, matched_question=None):
     conn = connect()
     c = conn.cursor()
     c.execute("INSERT INTO chat_history (session_id, role, message) VALUES (?, ?, ?)", (session_id, role, message))
