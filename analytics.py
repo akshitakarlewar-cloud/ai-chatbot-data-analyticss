@@ -18,8 +18,6 @@ def show_analytics():
         "session_id",
         "role",
         "message",
-        "confidence",
-        "matched_question",
         "created_at"
     ]
 
