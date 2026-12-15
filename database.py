@@ -34,3 +34,11 @@ def get_history(session_id):
     rows = c.fetchall()
     conn.close()
     return rows
+
+def get_messages():
+    conn = connect()
+    c = conn.cursor()
+    c.execute("SELECT * FROM chat_history ORDER BY id")
+    rows = c.fetchall()
+    conn.close()
+    return rows
